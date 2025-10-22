@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle do Portão</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            background-color: #007bff;
+            transition: all 0.2s ease-in-out;
+        }
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #606770;
+            height: 20px; /* Evita que o layout "pule" quando o texto muda */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Comando para Abertura do Portão</h1>
+        <button id="btnComando" onclick="enviarComando('pulso')">Abrir Portão</button>
+        <p id="status">Aguardando comando...</p>
+    </div>
+
+    <script>
+        // IP do Arduino. Verifique se está correto.
+        const arduinoIP = 'http://192.168.1.177';
+
+        function enviarComando(comando) {
+            const statusElement = document.getElementById('status');
+            const buttonElement = document.getElementById('btnComando');
+            
+            statusElement.textContent = `Enviando comando...`;
+            buttonElement.disabled = true; // Desabilita o botão para evitar cliques duplos
+
+            fetch(`${arduinoIP}/${comando}`)
+                .then(response => {
+                    if (response.ok) {
+                        statusElement.textContent = `Comando enviado com sucesso!`;
+                        console.log(`Comando '${comando}' enviado.`);
+                    } else {
+                        throw new Error('Falha na resposta do servidor.');
+                    }
+                })
+                .catch(error => {
+                    statusElement.textContent = `Erro: Não foi possível conectar ao Arduino.`;
+                    console.error('Erro no fetch:', error);
+                })
+                .finally(() => {
+                    // Reabilita o botão depois de 4 segundos para poder usar de novo
+                    setTimeout(() => {
+                        buttonElement.disabled = false;
+                        statusElement.textContent = 'Aguardando comando...';
+                    }, 10); // Este tempo é apenas para a interface
+                });
+        }
+    </script>
+</body>
+</html>
